@@ -1,14 +1,13 @@
 Summary: A Router Advertisement daemon
 Name: radvd
 Version: 2.17
-Release: 12%{?dist}
+Release: 14%{?dist}
 # The code includes the advertising clause, so it's GPL-incompatible
 License: BSD with advertising
 Group: System Environment/Daemons
 URL: http://www.litech.org/radvd/
 Source0: %{url}dist/%{name}-%{version}.tar.xz
-Source1: radvd-tmpfs.conf
-Source2: radvd.service
+Source1: radvd.service
 
 BuildRequires: gcc
 BuildRequires: bison
@@ -21,6 +20,7 @@ BuildRequires: systemd
 Requires(pre): shadow-utils
 
 Patch0: radvd_add_ra_memleak.patch
+Patch1: radvd_tmpfiles.patch
 
 %description
 radvd is the router advertisement daemon for IPv6.  It listens to router
@@ -34,7 +34,7 @@ Install radvd if you are setting up IPv6 network and/or Mobile IPv6
 services.
 
 %prep
-%autosetup 
+%autosetup  -p1
 
 for F in CHANGES; do
     iconv -f iso-8859-1 -t utf-8 < "$F" > "${F}.new"
@@ -61,8 +61,8 @@ install -m 644 redhat/radvd.conf.empty %{buildroot}%{_sysconfdir}/radvd.conf
 install -m 644 redhat/radvd.sysconfig %{buildroot}%{_sysconfdir}/sysconfig/radvd
 
 install -d -m 755 %{buildroot}%{_tmpfilesdir}
-install -p -m 644 %{SOURCE1} %{buildroot}%{_tmpfilesdir}/radvd.conf
-install -m 644 %{SOURCE2} %{buildroot}%{_unitdir}
+install -p -m 644 redhat/radvd-tmpfs.conf  %{buildroot}%{_tmpfilesdir}/radvd.conf
+install -m 644 %{SOURCE1} %{buildroot}%{_unitdir}
 
 %check
 # The tests don't work, see https://github.com/reubenhwk/radvd/issues/30
@@ -97,6 +97,10 @@ exit 0
 %{_sbindir}/radvdump
 
 %changelog
+* Fri Oct 25 2019 Pavel Zhukov <pzhukov@redhat.com> - 2.17-14
+- Resolves: #1710787 - Change location of tmpfiles
+- Use tmpfile config from tarball
+
 * Tue Dec  4 2018 Pavel Zhukov <pzhukov@redhat.com> - 2.17-12
 - Resolves: #1652459 - Wait for all devices to be initialized
 
