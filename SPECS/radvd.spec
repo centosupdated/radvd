@@ -1,7 +1,7 @@
 Summary: A Router Advertisement daemon
 Name: radvd
 Version: 2.17
-Release: 14%{?dist}
+Release: 15%{?dist}
 # The code includes the advertising clause, so it's GPL-incompatible
 License: BSD with advertising
 Group: System Environment/Daemons
@@ -21,6 +21,8 @@ Requires(pre): shadow-utils
 
 Patch0: radvd_add_ra_memleak.patch
 Patch1: radvd_tmpfiles.patch
+Patch2: radvd-double_free_dupiface.patch
+Patch3: radvd-crash_if_config_removed.patch
 
 %description
 radvd is the router advertisement daemon for IPv6.  It listens to router
@@ -97,6 +99,9 @@ exit 0
 %{_sbindir}/radvdump
 
 %changelog
+* Wed Apr 15 2020 Pavel Zhukov <pzhukov@redhat.com> - 2.17-15
+- Fix double-free scenario (#1669177)
+
 * Fri Oct 25 2019 Pavel Zhukov <pzhukov@redhat.com> - 2.17-14
 - Resolves: #1710787 - Change location of tmpfiles
 - Use tmpfile config from tarball
